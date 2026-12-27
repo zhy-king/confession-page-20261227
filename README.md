@@ -1,8 +1,12 @@
 # 表白互动页交付与部署说明
 
-> **当前状态：尚未公网部署，因此还未获得可发送到微信的链接。**
+> **当前状态：已通过 GitHub Pages 完成公网 HTTPS 部署。**
 >
-> `index.html` 只是可上传的静态文件。在微信聊天里直接发送本地 `index.html` 文件不是正式发布，微信也不能把聊天文件当作 HTTPS 网页稳定打开。
+> 公网地址：<https://zhy-king.github.io/confession-page-20261227/>
+>
+> 微信分享建议使用带版本参数的地址：<https://zhy-king.github.io/confession-page-20261227/?v=20261227.1>
+>
+> 直接将本地 `index.html` 文件发送到微信仍不能替代上述 HTTPS 网页地址。
 
 ## 交付内容
 
@@ -86,4 +90,6 @@ curl.exe -sS -D - -o NUL "https://你的域名/confession-page/?v=20261227.1"
 
 ## 当前已验证的范围
 
-已在 Windows 本机 Chrome 157 中完成自动化模拟：桌面与移动视口、触摸单次计数、鼠标接近、冷却去重、五轮递进、旋转与动态高度重排、后台恢复、键盘 Tab/Enter/Space、成功态和减少动态效果。真机 iPhone 微信、安卓微信与公网 HTTPS 连通性，必须在取得实际部署地址后再验收。
+已在 Windows 本机 Chrome 157 中完成自动化模拟：桌面与移动视口、触摸单次计数、鼠标接近、冷却去重、五轮递进、旋转与动态高度重排、后台恢复、键盘 Tab/Enter/Space、成功态和减少动态效果。
+
+GitHub Pages 公网地址已实测返回 `HTTP 200`、`text/html; charset=utf-8`，正文与本地交付的 152,713 字节一致，并已强制 HTTPS。真机 iPhone 微信和安卓微信表现仍需用实际手机点击该公网地址进行最终验收。
