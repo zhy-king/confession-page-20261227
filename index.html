@@ -21,6 +21,7 @@
       --no-base-w: 72px;
       --no-base-h: 30px;
       --no-scale: 1;
+      --no-opacity: 1;
       --no-x: 0px;
       --no-y: 0px;
       --no-font-size: 15px;
@@ -236,6 +237,7 @@
         0 4px 8px rgba(12, 77, 112, 0.16);
       font-size: var(--no-font-size, 15px);
       line-height: 1;
+      opacity: var(--no-opacity, 1);
       transform: translate3d(var(--no-x, 0px), var(--no-y, 0px), 0) scale(var(--no-scale, 1));
       transform-origin: 0 0;
     }
@@ -274,7 +276,8 @@
         transform var(--dodge-duration) cubic-bezier(0.18, 0.78, 0.22, 1),
         width var(--dodge-duration) ease,
         height var(--dodge-duration) ease,
-        font-size var(--scene-duration) ease;
+        font-size var(--scene-duration) ease,
+        opacity var(--dodge-duration) ease;
     }
 
     .app.is-interactive .no-button.no-snap {
@@ -387,7 +390,7 @@
         cooldownMs: 320,
         maxAttempts: 5,
         yesScales: [1, 1.22, 1.48, 1.78, 2.10, 2.42],
-        noScales: [1, 0.93, 0.86, 0.79, 0.72, 0.60],
+        noScales: [1, 0.88, 0.76, 0.64, 0.52, 0],
         sceneSequence: ["calm", "calm", "confused", "angry", "upset", "upset"],
         durations: {
           dodge: 270,
@@ -409,6 +412,7 @@
         locked: false,
         startingSuccess: false,
         success: false,
+        noGone: false,
         successStartedAt: 0,
         turnOutDelay: CONFIG.durations.turnOut,
         cooldownUntil: 0,
@@ -531,7 +535,7 @@
       }
 
       function tryEvade(point, source, event) {
-        if (state.locked || state.success || state.startingSuccess || !point) {
+        if (state.locked || state.success || state.startingSuccess || state.noGone || !point) {
           return false;
         }
         var now = Date.now();
@@ -697,6 +701,17 @@
         dom.noBtn.textContent = CONFIG.rejectTexts[index];
         setScene(CONFIG.sceneSequence[index]);
         layoutAll("attempt");
+        if (state.attempts >= CONFIG.maxAttempts) {
+          var hideDelay = getMotionDuration(CONFIG.durations.dodge, CONFIG.durations.reducedDodge) + 20;
+          setManagedTimeout("hideNoButton", hideNoButton, hideDelay);
+        }
+      }
+
+      function hideNoButton() {
+        state.noGone = true;
+        dom.noBtn.hidden = true;
+        dom.noBtn.disabled = true;
+        dom.noBtn.setAttribute("aria-hidden", "true");
       }
 
       function acceptInvitation() {
@@ -811,6 +826,7 @@
         setPx("--no-base-w", noBaseW);
         setPx("--no-base-h", noBaseH);
         dom.app.style.setProperty("--no-scale", String(noScale));
+        dom.app.style.setProperty("--no-opacity", noScale > 0 ? "1" : "0");
         setPx("--no-font-size", noFont);
         setPx("--row-w", rowW);
         setPx("--success-art-w", successArtW);
